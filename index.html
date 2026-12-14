@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daybook: Tasks and Habits</title>
+<meta name="claude:search" content="Daybook is an iPhone-style web app with four tabs: to-do lists split into Work, Daily and Business, a calendar to schedule tasks on future dates, a habit tracker with streaks, and a summary dashboard with a score ring, donut, weekly bars and a habit table. It looks like a native iOS app with a bottom tab bar and has a light and dark mode switch. Similar to Streaks or Apple Reminders.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#000;--tx2:#8e8e93;--line:#e5e5ea;--blue:#007aff;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--seg:#e3e3e8;--bar:rgba(249,249,249,.88);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#fff;--tx2:#8e8e93;--line:#38383a;--seg:#1c1c1e;--bar:rgba(30,30,30,.88);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#fff;--tx2:#8e8e93;--line:#38383a;--seg:#1c1c1e;--bar:rgba(30,30,30,.88);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;height:100%;position:relative;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+@media(min-width:500px){body{background:#d1d1d6;align-items:center}#app{height:min(860px,96vh);border-radius:44px;box-shadow:0 0 0 10px #111,0 20px 60px rgba(0,0,0,.35)}}
+main{flex:1;overflow-y:auto;padding:12px 16px 24px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.4px;margin:6px 0 2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.sub{color:var(--tx2);font-size:15px;margin-bottom:12px}
+.plus{width:34px;height:34px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:24px;line-height:1;cursor:pointer;margin-bottom:6px}
+.seg{display:flex;background:var(--seg);border-radius:9px;padding:2px;margin:6px 0 14px}
+.seg button{flex:1;border:0;background:none;color:var(--tx);font:600 13px inherit;font-family:inherit;padding:7px 4px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.mt{display:flex;justify-content:flex-end;margin-bottom:-4px}
+.tbtn{width:34px;height:34px;border-radius:50%;border:0;background:var(--seg);color:var(--tx);cursor:pointer;display:grid;place-items:center}
+.tbtn svg{width:18px;height:18px}
+@media(min-width:500px){:root[data-theme="dark"] body{background:#2c2c2e}}
+.badge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-weight:600;vertical-align:1px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.pad{padding:14px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:.5px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}
+.row .t b{font-weight:400;display:block;overflow-wrap:anywhere}
+.row .t small{color:var(--tx2);font-size:13px}
+.done b{color:var(--tx2);text-decoration:line-through}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--tx2);background:none;flex:none;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:14px;padding:0}
+.chk.on{background:var(--green);border-color:var(--green)}
+.x{border:0;background:none;color:var(--tx2);font-size:18px;cursor:pointer;padding:4px 6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.prog{height:8px;background:var(--seg);border-radius:4px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .35s}
+.empty{padding:28px 16px;text-align:center;color:var(--tx2);font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal span{font-size:12px;color:var(--tx2)}
+.cal b{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-weight:500;font-size:14px;cursor:pointer;border:0;background:none;color:var(--tx);font-family:inherit}
+.cal b.on{background:var(--blue);color:#fff}
+.cal u{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--orange)}
+.cal b.on u{background:#fff}
+.cal b.today{outline:2px solid var(--blue);outline-offset:1px}
+.cal b.fut{opacity:.3;cursor:default}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.chips button{flex:none;border:0;border-radius:16px;padding:7px 12px;background:var(--seg);color:var(--tx);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.chips button.on{background:var(--blue);color:#fff}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.mh button{border:0;background:none;color:var(--blue);font-size:22px;cursor:pointer;padding:0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--tx2);text-align:right;padding:8px 14px;font-size:12px}
+td{padding:10px 14px;text-align:right;border-top:.5px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.tabs{display:flex;background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--line);padding:6px 0 10px}
+.tabs button{flex:1;border:0;background:none;color:var(--tx2);font:500 10px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.tabs button.on{color:var(--blue)}
+.tabs svg{width:26px;height:26px}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:5}
+.sheetbg.show{display:flex}
+.sheet{background:var(--bg);width:100%;border-radius:14px 14px 0 0;padding:16px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet h2{margin:0 0 12px;font-size:17px;text-align:center}
+input[type=text],input[type=date]{width:100%;border:0;background:var(--card);color:var(--tx);border-radius:10px;padding:13px;font:17px inherit;font-family:inherit;margin-bottom:12px}
+.btn{width:100%;border:0;border-radius:12px;background:var(--blue);color:#fff;font:600 17px inherit;font-family:inherit;padding:14px;cursor:pointer}
+.btn:disabled{opacity:.4}
+.cancel{display:block;margin:12px auto 0;border:0;background:none;color:var(--blue);font:17px inherit;font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ring{display:flex;align-items:center;gap:18px}
+.leg{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="sheetbg" id="sbg"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=new Date(),TK=key(today);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const SECS=[["work","Work","var(--blue)"],["daily","Daily","var(--green)"],["biz","Business","var(--orange)"]];
+const PRI={h:["High","var(--red)"],m:["Medium","var(--orange)"],l:["Low","var(--tx2)"]};
+function seed(){
+  const past=(p)=>{const a=[];for(let i=1;i<=40;i++)if(((i*7+p*3)%10)<7)a.push(key(addDays(today,-i)));return a};
+  return{tasks:[
+    {id:1,t:"Plan December content calendar",s:"work",p:"h",d:false},
+    {id:2,t:"Send client ad report",s:"work",p:"m",d:false},
+    {id:3,t:"Review creative drafts",s:"work",p:"m",d:true},
+    {id:4,t:"Pay electricity bill",s:"daily",p:"h",d:false},
+    {id:5,t:"Buy groceries",s:"daily",p:"l",d:false},
+    {id:6,t:"Call family",s:"daily",p:"m",d:true},
+    {id:7,t:"Follow up with new lead",s:"biz",p:"h",d:false},
+    {id:8,t:"Send invoice",s:"biz",p:"m",d:true}],
+   habits:[{id:1,n:"Drink 3L water",h:past(1)},{id:2,n:"Read 20 minutes",h:past(2)},{id:3,n:"Walk 30 minutes",h:past(3)}],nid:20}}
+let S;try{S=JSON.parse(localStorage.getItem("daybook"))}catch(e){}
+if(!S||!S.tasks)S=seed();
+const save=()=>{try{localStorage.setItem("daybook",JSON.stringify(S))}catch(e){}};
+let tab="tasks",sec="work",mo=0,cSel=TK;
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+let theme;try{theme=localStorage.getItem("daybook-theme")}catch(e){}
+if(theme!=="light"&&theme!=="dark")theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=theme;
+const setTheme=t=>{theme=t;document.documentElement.dataset.theme=t;try{localStorage.setItem("daybook-theme",t)}catch(e){}};
+const themeBtn=()=>`<button class="tbtn" style="margin-bottom:6px" data-th="1" aria-label="${theme==="dark"?"Switch to light mode":"Switch to dark mode"}">${theme==="dark"?SUN:MOON}</button>`;
+const icons={tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg>',
+summary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>'};
+const names={tasks:"Tasks",habits:"Habits",summary:"Summary",calendar:"Calendar"};
+function streaks(h){const set=new Set(h.h);let cur=0,d=set.has(TK)?today:addDays(today,-1);while(set.has(key(d))){cur++;d=addDays(d,-1)}
+  const ds=[...set].sort();let best=0,run=0,prev=null;for(const k of ds){const dt=new Date(k+"T00:00:00");run=prev&&Math.round((dt-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=dt}
+  let c=0;for(let i=0;i<30;i++)if(set.has(key(addDays(today,-i))))c++;return{cur,best,pct:Math.round(c/30*100)}}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function viewTasks(){
+  const list=S.tasks.filter(t=>t.s===sec&&vis(t)),dn=list.filter(t=>t.d).length;
+  const rows=list.length?list.map(t=>`<div class="row ${t.d?"done":""}"><button class="chk ${t.d?"on":""}" data-tg="${t.id}" aria-label="Toggle ${t.t}">${t.d?"✓":""}</button><div class="t"><b>${esc(t.t)}</b><small>${PRI[t.p][0]} priority${t.due?", due "+(t.due===TK?"today":fmt(t.due)):""}</small></div><span class="dot" style="background:${PRI[t.p][1]}"></span><button class="x" data-del="${t.id}" aria-label="Delete task">✕</button></div>`).join(""):`<div class="empty">No tasks here yet. Tap + to add one.</div>`;
+  return`<div class="top"><h1>Tasks</h1><button class="plus" data-add="task" aria-label="Add task">+</button></div><div class="sub">${today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div>
+  <div class="seg">${SECS.map(s=>`<button class="${sec===s[0]?"on":""}" data-sec="${s[0]}">${s[1]}${(c=>c?`<span class="badge" aria-label="${c} remaining">${c}</span>`:"")(S.tasks.filter(t=>t.s===s[0]&&!t.d&&vis(t)).length)}</button>`).join("")}</div>
+  <div class="card pad"><div style="display:flex;justify-content:space-between"><span>${dn} of ${list.length} done</span><b>${pct(dn,list.length)}%</b></div><div class="prog"><i style="width:${pct(dn,list.length)}%"></i></div></div>
+  <div class="card">${rows}</div>`}
+function viewHabits(){
+  const hs=S.habits;
+  const list=hs.length?hs.map(x=>{const on=x.h.includes(TK),st=streaks(x);return`<div class="row"><button class="chk ${on?"on":""}" data-ht="${x.id}" aria-label="Toggle ${esc(x.n)} today">${on?"✓":""}</button><div class="t"><b>${esc(x.n)}</b><small>${st.cur} day streak, best ${st.best}</small></div><button class="x" data-hdel="${x.id}" aria-label="Delete habit">✕</button></div>`}).join(""):`<div class="empty">No habits yet. Tap + to start one.</div>`;
+  return`<div class="top"><h1>Habits</h1><button class="plus" data-add="habit" aria-label="Add habit">+</button></div><div class="sub">Tap a circle to check in today</div><div class="card">${list}</div>`}
+function viewCalendar(){
+  const m=new Date(today.getFullYear(),today.getMonth()+mo,1),dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),off=m.getDay();
+  let cells="SMTWTFS".split("").map(c=>`<span>${c}</span>`).join("")+"<i></i>".repeat(off);
+  for(let d=1;d<=dim;d++){const k=key(new Date(m.getFullYear(),m.getMonth(),d)),n=S.tasks.some(t=>t.due===k);cells+=`<b class="${k===cSel?"on":""} ${k===TK?"today":""}" data-cd="${k}">${d}${n?"<u></u>":""}</b>`}
+  const day=S.tasks.filter(t=>t.due===cSel);
+  const rows=day.length?day.map(t=>`<div class="row ${t.d?"done":""}"><button class="chk ${t.d?"on":""}" data-tg="${t.id}" aria-label="Toggle ${esc(t.t)}">${t.d?"✓":""}</button><div class="t"><b>${esc(t.t)}</b><small>${SECS.find(s=>s[0]===t.s)[1]}, ${PRI[t.p][0]} priority</small></div><span class="dot" style="background:${PRI[t.p][1]}"></span><button class="x" data-del="${t.id}" aria-label="Delete task">✕</button></div>`).join(""):`<div class="empty">Nothing scheduled. Tap + to plan this day.</div>`;
+  const lbl=new Date(cSel+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  return`<div class="top"><h1>Calendar</h1><button class="plus" data-add="task" aria-label="Schedule task">+</button></div><div class="sub">Tasks appear in your Tasks tab on their date</div>
+  <div class="card pad"><div class="mh"><button data-mo="-1" aria-label="Previous month">‹</button>${m.toLocaleDateString(undefined,{month:"long",year:"numeric"})}<button data-mo="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div></div>
+  <div class="sub" style="margin:0 4px 8px">${lbl}</div><div class="card">${rows}</div>`}
+function ring(p,c,sz){const r=sz/2-8,C=2*Math.PI*r;return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--seg)" stroke-width="12"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--tx)" font-size="${sz/4.2}" font-weight="700" font-family="inherit">${p}%</text></svg>`}
+function viewSummary(){
+  const vt=S.tasks.filter(vis),td=vt.filter(t=>t.d).length,hd=S.habits.filter(h=>h.h.includes(TK)).length,tot=vt.length+S.habits.length,score=pct(td+hd,tot);
+  const per=SECS.map(s=>{const l=vt.filter(t=>t.s===s[0]);return{n:s[1],c:s[2],d:l.filter(t=>t.d).length,t:l.length}});
+  const wk=[];for(let i=6;i>=0;i--){const d=addDays(today,-i),k=key(d);wk.push({l:d.toLocaleDateString(undefined,{weekday:"narrow"}),p:pct(S.habits.filter(h=>h.h.includes(k)).length,S.habits.length)})}
+  const C=2*Math.PI*40,all=td||1;let acc=0;
+  const arcs=per.map(p=>{const f=p.d/all*C,o=`<circle cx="60" cy="60" r="40" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${f} ${C-f}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=f;return o}).join("");
+  const bars=wk.map((w,i)=>`<rect x="${i*40+8}" y="${100-w.p}" width="24" height="${Math.max(w.p,2)}" rx="6" fill="var(--green)"/><text x="${i*40+20}" y="116" text-anchor="middle" font-size="11" fill="var(--tx2)" font-family="inherit">${w.l}</text>`).join("");
+  const trs=S.habits.map(h=>{const s=streaks(h);return`<tr><td>${esc(h.n)}</td><td>${s.cur}</td><td>${s.best}</td><td>${s.pct}%</td></tr>`}).join("");
+  return`<div class="top"><h1>Summary</h1>${themeBtn()}</div><div class="sub">Today and this week</div>
+  <div class="card pad ring">${ring(score,"var(--blue)",110)}<div><b style="font-size:20px">${td+hd} of ${tot} done</b><div class="sub" style="margin:4px 0 0">${td} tasks, ${hd} habits checked today</div></div></div>
+  <div class="card pad"><b>Tasks by section</b>${per.map(p=>`<div style="margin-top:12px;display:flex;justify-content:space-between;font-size:15px"><span>${p.n}</span><span style="color:var(--tx2)">${p.d}/${p.t}</span></div><div class="prog" style="margin-top:5px"><i style="width:${pct(p.d,p.t)}%;background:${p.c}"></i></div>`).join("")}</div>
+  <div class="card pad ring"><svg width="120" height="120" viewBox="0 0 120 120">${arcs}</svg><div class="leg">${per.map(p=>`<span><i style="background:${p.c}"></i>${p.n}: ${p.d} done</span>`).join("")}</div></div>
+  <div class="card pad"><b>Habit check-ins, last 7 days</b><svg viewBox="0 0 288 124" width="100%" style="margin-top:10px">${bars}</svg></div>
+  <div class="card"><table><tr><th>Habit</th><th>Streak</th><th>Best</th><th>30 days</th></tr>${trs}</table></div>`}
+const vis=t=>!t.due||t.due<=TK;
+const fmt=k=>new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){const m=$("#main"),st=m.scrollTop;m.innerHTML={tasks:viewTasks,calendar:viewCalendar,habits:viewHabits,summary:viewSummary}[tab]();m.scrollTop=st;
+  $("#tabs").innerHTML=Object.keys(names).map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${icons[k]}${names[k]}</button>`).join("")}
+function sheet(kind){
+  const isT=kind==="task";let p="m",s=sec;const dflt=tab==="calendar"?cSel:"";
+  $("#sheet").innerHTML=`<h2>${isT?"New task":"New habit"}</h2><input type="text" id="inp" placeholder="${isT?"What needs doing?":"e.g. Meditate 10 minutes"}" maxlength="80" autocomplete="off">
+  ${isT?`<div class="sub" style="margin:0 2px 4px">Date (optional)</div><input type="date" id="dt" value="${dflt}"><div class="seg" id="ss">${SECS.map(x=>`<button data-v="${x[0]}" class="${x[0]===s?"on":""}">${x[1]}</button>`).join("")}</div><div class="seg" id="sp">${Object.entries(PRI).map(([k,v])=>`<button data-v="${k}" class="${k===p?"on":""}">${v[0]}</button>`).join("")}</div>`:""}
+  <button class="btn" id="go" disabled>${isT?"Add task":"Start habit"}</button><button class="cancel" id="no">Cancel</button>`;
+  $("#sbg").classList.add("show");const inp=$("#inp");setTimeout(()=>inp.focus(),50);
+  inp.oninput=()=>$("#go").disabled=!inp.value.trim();
+  const pick=(id,fn)=>{const g=$(id);if(g)g.onclick=e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn(b.dataset.v)}};
+  pick("#ss",v=>s=v);pick("#sp",v=>p=v);
+  const close=()=>$("#sbg").classList.remove("show");$("#no").onclick=close;
+  const add=()=>{const v=inp.value.trim();if(!v)return;
+    if(isT){S.tasks.push({id:S.nid++,t:v,s,p,d:false,due:$("#dt").value||""});sec=s;const du=$("#dt").value;if(du>TK){tab="calendar";cSel=du;mo=(+du.slice(0,4)-today.getFullYear())*12+(+du.slice(5,7)-1-today.getMonth())}}else{S.habits.push({id:S.nid++,n:v,h:[]})}
+    save();close();render()};
+  $("#go").onclick=add;inp.onkeydown=e=>{if(e.key==="Enter")add()}}
+$("#sbg").onclick=e=>{if(e.target.id==="sbg")$("#sbg").classList.remove("show")};
+document.addEventListener("click",e=>{const b=e.target.closest("button,b[data-cd]");if(!b||b.closest("#sheet"))return;const D=b.dataset;
+  if(D.th)setTheme(theme==="dark"?"light":"dark");
+  else if(D.tab){tab=D.tab;$("#main").scrollTop=0}
+  else if(D.sec)sec=D.sec;
+  else if(D.tg){const t=S.tasks.find(x=>x.id==D.tg);t.d=!t.d}
+  else if(D.del)S.tasks=S.tasks.filter(x=>x.id!=D.del);
+  else if(D.add){sheet(D.add);return}
+  else if(D.ht){const h=S.habits.find(x=>x.id==D.ht),i=h.h.indexOf(TK);i<0?h.h.push(TK):h.h.splice(i,1)}
+  else if(D.cd)cSel=D.cd;
+  else if(D.hdel)S.habits=S.habits.filter(x=>x.id!=D.hdel);
+  else if(D.mo)mo+= +D.mo;
+  else return;
+  save();render()});
+render();
+</script>
+</body>
+</html>
